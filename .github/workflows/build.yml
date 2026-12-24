@@ -2,8 +2,10 @@ name: build
 
 on:
   push:
+    branches: ['**']      # tags: release.yml builds them
   pull_request:
   workflow_dispatch:
+  workflow_call:          # release.yml
 
 jobs:
   linux:
@@ -30,10 +32,12 @@ jobs:
           mkdir -p dist/igs-loader
           cp -a build lib hash run.sh play.ps1 igs-loader.ini.example dist/igs-loader/
           rm -rf dist/igs-loader/build/obj
+          # a tarball: artifacts drop the executable bits
+          tar -czf igs-loader-linux.tar.gz -C dist igs-loader
       - uses: actions/upload-artifact@v7
         with:
           name: igs-loader-linux
-          path: dist
+          path: igs-loader-linux.tar.gz
 
   windows:
     runs-on: ubuntu-24.04

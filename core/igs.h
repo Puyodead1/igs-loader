@@ -22,10 +22,17 @@
 #define IGS_API_VERSION 1
 
 /* services the core provides to machines (and through them to games) */
+/* printf-style checking: MinGW's own printf on Windows (__USE_MINGW_ANSI_STDIO: %zu, %lld) */
+#ifdef __MINGW32__
+#define IGS_PRINTF(f, a) __attribute__((format(gnu_printf, f, a)))
+#else
+#define IGS_PRINTF(f, a) __attribute__((format(printf, f, a)))
+#endif
+
 struct igs_core {
     int version;
 
-    void (*log)(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+    void (*log)(const char *fmt, ...) IGS_PRINTF(1, 2);
     int verbose;                                   /* $IGS_VERBOSE */
     /* configuration: environment variable or default */
     const char *(*env)(const char *name, const char *def);

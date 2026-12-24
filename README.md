@@ -78,10 +78,14 @@ with stand-ins for the action banks that did not survive.
 
 ## Getting the loader
 
-Every push builds both front ends in GitHub Actions. Download
-`igs-loader-linux` or `igs-loader-windows` from a run on the **Actions** tab.
-Each one is a ready-to-use `igs-loader` folder. To build it yourself, see
-[Building](#building).
+Download `igs-loader-windows.zip` or `igs-loader-linux.tar.gz` from
+[Releases](https://github.com/Puyodead1/igs-loader/releases); each holds a
+ready-to-use `igs-loader` folder. Every push also builds both in GitHub
+Actions (the **Actions** tab, artifacts `igs-loader-windows` and
+`igs-loader-linux`). To build it yourself, see [Building](#building).
+
+A `v*` tag publishes a release (`.github/workflows/release.yml`):
+`git tag v1.0` then `git push origin v1.0`.
 
 ## Rom sets
 

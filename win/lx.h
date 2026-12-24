@@ -48,7 +48,7 @@ uint32_t lx_thread_id(void *t);
 
 /* ---- logging and configuration ------------------------------------------------ */
 
-void lx_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void lx_log(const char *fmt, ...) __attribute__((format(gnu_printf, 1, 2)));  /* MinGW's printf */
 #define LOG(...) lx_log(__VA_ARGS__)
 extern int lx_verbose;     /* IGS_VERBOSE */
 extern int lx_lddebug;     /* IGS_LDDEBUG: loader detail */

@@ -1,0 +1,39 @@
+name: release
+
+# A release per v* tag (git tag v1.0 && git push origin v1.0), or by hand
+# with a tag name: the tag is made on the chosen branch's head if missing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release (e.g. v1.0)
+        required: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+      - name: Archives
+        run: |
+          mkdir -p out
+          cp artifacts/igs-loader-linux/igs-loader-linux.tar.gz out/
+          (cd artifacts/igs-loader-windows && zip -qr ../../out/igs-loader-windows.zip igs-loader)
+          ls -l out
+      - name: Publish
+        run: |
+          gh release create "$TAG" out/* --target "$GITHUB_SHA" --title "$TAG" --generate-notes
