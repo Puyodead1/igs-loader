@@ -29,6 +29,14 @@ struct sw_rom { char *name, *sha1; long long size; };
  */
 struct sw_tunable { char *name, *type, *def, *group, *text; };
 
+/*
+ * A controller-bindable control (core/pad.h): <info name="control"> lines
+ * and <info name="controls" value="SET [stations]"> sets (hash/controls.xml),
+ * one per station already.  kind: axis, pedal, aim or button; key: the key
+ * a button presses ("-" none); def: the default binding.
+ */
+struct sw_control { char *name, *kind, *key, *def, *group, *text; };
+
 struct sw_info {
     char *list;                 /* the machine: e2100, e2000 */
     char *name, *cloneof;
@@ -44,6 +52,8 @@ struct sw_info {
     struct sw_rom *rom;
     struct sw_feature *info;    /* every <info>, in order */
     struct sw_tunable *tun;
+    int nctl, ctl_done;         /* sw_controls() */
+    struct sw_control *ctl;
 };
 
 /* parse every *.xml in the hash dirs (';'-separated); 0 or -1 (message in rs_error) */
@@ -56,6 +66,10 @@ const char *sw_feature(const struct sw_info *sw, const char *name, const char *d
 const char *sw_info_value(const struct sw_info *sw, const char *name, const char *def);
 /* 0 when the entry is supported="no" (the set cannot run) */
 int sw_runnable(const struct sw_info *sw);
+/* the entry's controls, expanded (sets, stations) */
+const struct sw_control *sw_controls(const struct sw_info *sw, int *n);
+/* IGS_CONTROLS for the core: "name kind key default|..."; its length (0: none) */
+int sw_controls_env(const struct sw_info *sw, char *buf, size_t n);
 
 /* ---- configuration ---------------------------------------------------------------------- */
 

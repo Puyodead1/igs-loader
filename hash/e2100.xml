@@ -19,6 +19,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Harpoon Lagoon (M107US)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M107US"/>
 		<info name="usage" value="Harpoon-Lagoon"/>
 		<part name="hdd" interface="igs_hdd">
@@ -44,6 +45,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Harpoon Lagoon (M001US-WA)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M001US-WA"/>
 		<info name="usage" value="Harpoon-Lagoon"/>
 		<part name="hdd" interface="igs_hdd">
@@ -70,6 +72,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Harpoon Lagoon (M200US-WA)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M200US-WA"/>
 		<info name="usage" value="Harpoon-Lagoon"/>
 		<part name="hdd" interface="igs_hdd">
@@ -95,6 +98,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M107CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M107CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -125,6 +129,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M101CN)</description>
 		<year>2010</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M101CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -158,6 +163,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M102CN)</description>
 		<year>2010</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M102CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -188,6 +194,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M103CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M103CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -218,6 +225,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M104CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M104CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -248,6 +256,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M105CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M105CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -278,6 +287,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M400CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M400CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -309,6 +319,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M401CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M401CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -340,6 +351,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 4 (M402CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M402CN"/>
 		<info name="usage" value="Fish-Hunter-4"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at odds level 5 (each level up takes 0.02 off)"/>
@@ -370,6 +382,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M606CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M606CN"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -398,6 +411,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M601FA)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M601FA"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -425,6 +439,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M602CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M602CN"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -452,6 +467,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M603CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M603CN"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -479,6 +495,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M604CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M604CN"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -506,6 +523,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter 6 (M607CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M607CN"/>
 		<info name="usage" value="Fish-Hunter-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -539,6 +557,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter Final 6 (U102CN, fish6)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="U102CN"/>
 		<info name="usage" value="Fish-Hunter-Final-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 2 (each level up takes 0.02 off)"/>
@@ -569,6 +588,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter Final 6 (U102CN, fish6p)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="U102CN"/>
 		<info name="usage" value="Fish-Hunter-Final-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 2 (each level up takes 0.02 off)"/>
@@ -602,6 +622,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter Final 6 (U102CN, fish44)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="U102CN"/>
 		<info name="usage" value="Fish-Hunter-Final-6"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 2 (each level up takes 0.02 off)"/>
@@ -633,6 +654,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter Plus 6P (M602CN)</description>
 		<year>2012</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M602CN"/>
 		<info name="usage" value="Fish-Hunter-Plus-6P"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -664,6 +686,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter SKL (M104CN)</description>
 		<year>2012</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M104CN"/>
 		<info name="usage" value="Fish-Hunter-SKL"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -695,6 +718,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter SKL (M103CN)</description>
 		<year>2012</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M103CN"/>
 		<info name="usage" value="Fish-Hunter-SKL"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -723,6 +747,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Fish Hunter SKL2 (M105CN)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 6"/>
 		<info name="version" value="M105CN"/>
 		<info name="usage" value="Fish-Hunter-SKL2"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -764,6 +789,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Demon Hunter (M202CN)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M202CN"/>
 		<info name="usage" value="Demon-Hunter"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -794,6 +820,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Demon Hunter (M100CN)</description>
 		<year>2013</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 4"/>
 		<info name="version" value="M100CN"/>
 		<info name="usage" value="Demon-Hunter"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
@@ -823,6 +850,7 @@ verification (the loaders' verify option; mkromset.py checks them too).
 		<description>Crazy Shoot (M100CN)</description>
 		<year>2014</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="crazyshoot"/>
 		<info name="version" value="M100CN"/>
 		<info name="usage" value="Crazy-Shoot"/>
 		<info name="tunable" value="CS_BULLETS int 0 [Testing] starting bullets per station"/>

@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "../../machines/e2000/e2000.h"
+#include "../../core/padctl.h"
 
 #define REPLY_WORDS 17
 #define GROUPS      128
@@ -324,20 +325,28 @@ static void gc_reset(void)
 
 static uint32_t gc_exchange(const uint32_t *req, uint32_t n, uint32_t *reply)
 {
+    static struct padctl lever = { "steer" };
     uint32_t words = REPLY_WORDS;
     int target, step;
+    float v;
 
     gc_script();
     /* VR 512 is full left lock (raw wheel 100 - VR / 5.12, see nv_calibrate) */
     target = g.left && !g.right ? 512 : g.right && !g.left ? 0 : 256;
 
-    /*
-     * Turn the wheel at a hand's pace: holding a key steers further the
-     * longer it is held; letting go springs back to the centre faster.
-     */
-    step = target == 256 ? VR_RETURN : g.steer_rate;
-    g.vr += target > g.vr ? (target - g.vr < step ? target - g.vr : step)
-          : target < g.vr ? -(g.vr - target < step ? g.vr - target : step) : 0;
+    if (!g.left && !g.right && padctl_value(api->core, &lever, &v)) {
+        /* a wheel or stick: the lever where it is (+1 = right = VR 0) */
+        g.vr = (int)(256 - v * 256 + 0.5f);
+        g.vr = g.vr < 0 ? 0 : g.vr > 512 ? 512 : g.vr;
+    } else {
+        /*
+         * Turn the wheel at a hand's pace: holding a key steers further the
+         * longer it is held; letting go springs back to the centre faster.
+         */
+        step = target == 256 ? VR_RETURN : g.steer_rate;
+        g.vr += target > g.vr ? (target - g.vr < step ? target - g.vr : step)
+              : target < g.vr ? -(g.vr - target < step ? g.vr - target : step) : 0;
+    }
 
     /* a command is sent once (the game clears it after copying it out) */
     if (req && n > 6 && req[5]) {

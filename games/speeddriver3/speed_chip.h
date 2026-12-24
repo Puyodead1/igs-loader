@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include "../../machines/e2100/e2100.h"
+#include "../../core/padctl.h"
 
 /*
  * The main flow, which the chip keeps: Lua sends a branch (game.setMainState
@@ -365,7 +366,7 @@ enum { B_START, B_VIEW, B_BOOST, B_GEAR_UP, B_GEAR_DOWN, B_COIN, B_TEST, B_SERVI
 
 static struct {
     int held[B_COUNT];
-    int coin_pulse;                        /* frames the coin switch stays closed */
+    int coin_pulse;                        /* frames the coin bit stays set: the game counts each */
     float wheel, gas, brake;               /* -1..1, 0..1, 0..1 */
 } io;
 
@@ -376,13 +377,66 @@ static float ramp(float v, float target, float step)
 
 static void put16(uint8_t *p, unsigned v) { p[0] = v; p[1] = v >> 8; }
 
+static struct padctl steer = { "steer" };
+
+/*
+ * The motor frame (GameIO::setMotor, filled by speed::OutputJob from FFBMgr):
+ *   22 B: C1 (C7 on I/O version 2; Power Truck: C4, 24 B), torque, b2..b4 lamps and flags, b5..6
+ *     the condition gain (10 bits, 0..1023; b6 bits 2..7 a flag), then two
+ *     7-byte bit fields, MSB first: deadband 10, coefficient 11 (sign-
+ *     magnitude, bit 10 negative; 0..1023), saturation 7, then the second
+ *     effect's saturation 7, coefficient 11, deadband 10; b21 = sum of
+ *     b0..b20.  Block 1: the position spring and the damper; block 2: the
+ *     third condition and a zero one.  In a race: gain 1023, spring
+ *     coefficient ~370, saturation ~25.
+ *   11 B (version 0): torque, nine zeros, the sum.
+ * Torque: bits 0..6 = |force| * 63, bit 7 set when the force is negative;
+ * the game's positive torque turns the wheel left (its menu centring pushes
+ * +0.7 * sqrt(wheel) when the wheel is right).
+ */
+static void io_motor(const uint8_t *p, uint32_t n)
+{
+    unsigned t, bits, coef, gain;
+    float force, spring = 0;
+
+    if (n >= 22 && (p[0] == 0xC1 || p[0] == 0xC4 || p[0] == 0xC7)) {
+        t = p[1];
+        gain = (p[5] | (unsigned)p[6] << 8) & 0x3FF;
+        /* block 1 from b7: deadband 10 bits, then the spring's coefficient */
+        bits = (unsigned)p[7] << 16 | (unsigned)p[8] << 8 | p[9];
+        coef = bits >> 3 & 0x7FF;                 /* bits 13..3 of b7..b9 */
+        if (!(coef & 0x400))
+            spring = coef / 1023.0f * (gain / 1023.0f);
+    } else if (n == 11) {
+        t = p[0];
+    } else {
+        return;
+    }
+    force = (t & 0x7F) / 63.0f;
+    if (!(t & 0x80))                              /* positive: to the left */
+        force = -force;
+    padctl_feedback(CORE, &steer, force, spring > 1 ? 1 : spring, 0);
+}
+
 static uint32_t io_frame(uint8_t *f)
 {
+    static struct padctl gas = { "gas" }, brake = { "brake" };
     unsigned i, sum = 0;
+    float v;
 
-    io.wheel = ramp(io.wheel, (float)(io.held[B_RIGHT] - io.held[B_LEFT]), 0.08f);
-    io.gas = ramp(io.gas, io.held[B_UP] ? 1.0f : 0.0f, 0.15f);
-    io.brake = ramp(io.brake, io.held[B_DOWN] ? 1.0f : 0.0f, 0.25f);
+    /* keys ramp; a wheel and pedals (or a pad) give the value as it is */
+    if (!io.held[B_LEFT] && !io.held[B_RIGHT] && padctl_value(CORE, &steer, &v))
+        io.wheel = v;
+    else
+        io.wheel = ramp(io.wheel, (float)(io.held[B_RIGHT] - io.held[B_LEFT]), 0.08f);
+    if (!io.held[B_UP] && padctl_value(CORE, &gas, &v))
+        io.gas = v;
+    else
+        io.gas = ramp(io.gas, io.held[B_UP] ? 1.0f : 0.0f, 0.15f);
+    if (!io.held[B_DOWN] && padctl_value(CORE, &brake, &v))
+        io.brake = v;
+    else
+        io.brake = ramp(io.brake, io.held[B_DOWN] ? 1.0f : 0.0f, 0.25f);
     f[0] = io.held[B_START] | io.held[B_VIEW] << 1 | io.held[B_BOOST] << 2 | io.held[B_GEAR_UP] << 3 |
            io.held[B_GEAR_DOWN] << 4 | (io.coin_pulse > 0) << 5 | io.held[B_TEST] << 6 | io.held[B_SERVICE] << 7;
     f[1] = io.held[B_LEFT] | io.held[B_BOOST_L] << 1 | io.held[B_RIGHT] << 2 | io.held[B_UP] << 3 |
@@ -402,8 +456,14 @@ static uint32_t io_write(const uint8_t *p, uint32_t n, uint8_t *reply, uint32_t 
 {
     static unsigned writes;
 
-    if (CORE->verbose && !(writes++ % 300))
-        LOG("io: write %u: %u bytes, %02x", writes, n, n ? p[0] : 0);
+    if (CORE->verbose && !(writes++ % 300)) {
+        char hex[3 * 22 + 1] = "";
+        uint32_t i;
+
+        for (i = 0; i < n && i < 22; i++)
+            snprintf(hex + 3 * i, 4, " %02x", p[i]);
+        LOG("io: write %u: %u bytes:%s", writes, n, hex);
+    }
     if (max < 9 || !n)
         return 0;
     if (n == 4 && p[0] == 0xC6) {                 /* fuse query: both OK */
@@ -412,6 +472,7 @@ static uint32_t io_write(const uint8_t *p, uint32_t n, uint8_t *reply, uint32_t 
     }
     if (p[0] == 0xC3)                             /* steering bounds */
         return 0;
+    io_motor(p, n);                               /* to the wheel's force feedback */
     io_frame(reply);                              /* motor frame: the inputs */
     if (CORE->verbose && (reply[0] || reply[1]))
         LOG("io: %u-byte motor frame, inputs %02x %02x", n, reply[0], reply[1]);
@@ -428,7 +489,7 @@ static void key(int sym, int down)
     int b = -1;
 
     switch (sym) {
-    case K_5: if (down) io.coin_pulse = 3; return;
+    case K_5: if (down) io.coin_pulse = 1; return;  /* a coin per frame the bit is set */
     case K_1: case K_RETURN: b = B_START; break;
     case K_LEFT: b = B_LEFT; break;
     case K_RIGHT: b = B_RIGHT; break;

@@ -19,6 +19,7 @@
  * and &#n; / &#xn; are decoded.  Unknown elements are ignored.
  */
 #include <ctype.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -71,9 +72,133 @@ int sw_runnable(const struct sw_info *sw)
     return !sw || !sw->supported || strcmp(sw->supported, "no");
 }
 
+/*
+ * Controls (pad.h): <info name="control" value="NAME kind keys default
+ * [Group] text"/> on an entry, and named sets of them in hash/controls.xml
+ * (<controlsets><controlset name=".."><control value=".."/>...), which an
+ * entry takes with <info name="controls" value="SET [stations]"/>.  A '*'
+ * in NAME makes one control per station: keys is then a ','-separated list,
+ * a key per station, and '*' in the default and the text is the station's
+ * number.
+ */
+static struct { char *set, *value; } *csets;
+static int ncsets;
+
+static void ctl_add(struct sw_info *sw, const char *v, int stations)
+{
+    char name[32], kind[16], keys[256], def[512], text[256] = "", group[64] = "";
+    const char *p = v;
+    int n, st, nst;
+
+    if (sscanf(p, "%31s %15s %255s %511s%n", name, kind, keys, def, &n) < 4)
+        return;
+    p += n;
+    while (*p == ' ')
+        p++;
+    if (*p == '[' && strchr(p, ']')) {
+        const char *e = strchr(p, ']');
+
+        snprintf(group, sizeof(group), "%.*s", (int)(e - p - 1), p + 1);
+        for (p = e + 1; *p == ' '; p++)
+            ;
+    }
+    snprintf(text, sizeof(text), "%s", p);
+    nst = 1;
+    if (strchr(name, '*')) {
+        const char *k;
+
+        for (nst = 1, k = keys; *k; k++)
+            nst += *k == ',';
+        if (stations > 0 && stations < nst)
+            nst = stations;
+    }
+    for (st = 1; st <= nst; st++) {
+        struct sw_control *c;
+        char key[32] = "-", buf[4][512];
+        const char *src[4] = { name, def, text, group };
+        int i;
+
+        if (strchr(name, '*')) {
+            const char *k = keys;
+
+            for (i = 1; i < st && (k = strchr(k, ',')); i++)
+                k++;
+            if (!k)
+                break;
+            snprintf(key, sizeof(key), "%.*s", (int)(strchr(k, ',') ? strchr(k, ',') - k : (long)strlen(k)), k);
+        } else {
+            snprintf(key, sizeof(key), "%s", keys);
+        }
+        for (i = 0; i < 4; i++) {
+            const char *s = src[i];
+            int o = 0;
+
+            for (; *s && o < (int)sizeof(buf[i]) - 4; s++)
+                o += *s == '*' ? snprintf(buf[i] + o, sizeof(buf[i]) - o, "%d", st) : (buf[i][o] = *s, 1);
+            buf[i][o] = 0;
+        }
+        sw->ctl = realloc(sw->ctl, (sw->nctl + 1) * sizeof(*sw->ctl));
+        c = &sw->ctl[sw->nctl++];
+        c->name = strdup(buf[0]);
+        c->kind = strdup(kind);
+        c->key = strdup(key);
+        c->def = strdup(buf[1]);
+        c->text = strdup(buf[2]);
+        c->group = strdup(buf[3]);
+    }
+}
+
+const struct sw_control *sw_controls(const struct sw_info *csw, int *n)
+{
+    struct sw_info *sw = (struct sw_info *)csw;
+    int i, j;
+
+    if (!sw->ctl_done) {
+        sw->ctl_done = 1;
+        for (i = 0; i < sw->ninfo; i++) {
+            const char *v = sw->info[i].value;
+
+            if (!strcmp(sw->info[i].name, "control")) {
+                ctl_add(sw, v, 0);
+            } else if (!strcmp(sw->info[i].name, "controls")) {
+                char set[64];
+                int stations = 0;
+
+                if (sscanf(v, "%63s %d", set, &stations) < 1)
+                    continue;
+                for (j = 0; j < ncsets; j++)
+                    if (!strcmp(csets[j].set, set))
+                        ctl_add(sw, csets[j].value, stations);
+            }
+        }
+    }
+    *n = sw->nctl;
+    return sw->ctl;
+}
+
+int sw_controls_env(const struct sw_info *sw, char *buf, size_t n)
+{
+    int nc, i;
+    const struct sw_control *c = sw_controls(sw, &nc);
+    size_t o = 0;
+
+    buf[0] = 0;
+    for (i = 0; i < nc && o < n; i++)
+        o += snprintf(buf + o, n - o, "%s%s %s %s %s", i ? "|" : "", c[i].name, c[i].kind, c[i].key, c[i].def);
+    return o < n ? (int)o : 0;
+}
+
 void sw_free(void)
 {
     int i, j;
+
+    for (i = 0; i < ncsets; i++) {
+        free(csets[i].set);
+        free(csets[i].value);
+    }
+    free(csets);
+    csets = NULL;
+    ncsets = 0;
 
     for (i = 0; i < nsw; i++) {
         struct sw_info *s = &sws[i];
@@ -102,6 +227,15 @@ void sw_free(void)
         }
         for (j = 0; j < s->ntun; j++)
             free(s->tun[j].name);       /* one block: name type def group text */
+        for (j = 0; j < s->nctl; j++) {
+            free(s->ctl[j].name);
+            free(s->ctl[j].kind);
+            free(s->ctl[j].key);
+            free(s->ctl[j].def);
+            free(s->ctl[j].text);
+            free(s->ctl[j].group);
+        }
+        free(s->ctl);
         free(s->feat);
         free(s->info);
         free(s->rom);
@@ -208,6 +342,7 @@ static int name_char(int c)
 
 struct state {
     char *list;
+    char *cset;                 /* inside <controlset name=..> */
     struct sw_info *cur;
     int depth, sw_depth;
     char text_tag[32];          /* collecting text for this child of <software> */
@@ -272,7 +407,19 @@ static int start_el(struct xp *x, struct state *st, const char *tag, const struc
     struct sw_info *sw = st->cur;
     const char *n = aget(a, "name"), *v = aget(a, "value");
 
-    if (!strcmp(tag, "softwarelist")) {
+    if (!sw && !strcmp(tag, "controlset")) {
+        if (!n)
+            return fail(x, "<controlset> without name");
+        free(st->cset);
+        st->cset = strdup(n);
+    } else if (!sw && !strcmp(tag, "control") && st->cset) {
+        if (!v)
+            return fail(x, "<control> without value");
+        csets = realloc(csets, (ncsets + 1) * sizeof(*csets));
+        csets[ncsets].set = strdup(st->cset);
+        csets[ncsets].value = strdup(v);
+        ncsets++;
+    } else if (!strcmp(tag, "softwarelist")) {
         if (!n)
             return fail(x, "<softwarelist> without name");
         free(st->list);
@@ -364,6 +511,10 @@ static void end_el(struct state *st, const char *tag)
         free(st->text);
         st->text = NULL;
         st->text_tag[0] = 0;
+    }
+    if (!strcmp(tag, "controlset")) {
+        free(st->cset);
+        st->cset = NULL;
     }
     if (sw && !strcmp(tag, "software")) {
         if (!sw->description)

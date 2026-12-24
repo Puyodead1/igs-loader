@@ -190,6 +190,16 @@ static bool ini_set(const std::string &sec, const std::string &key, const std::s
     return true;
 }
 
+std::string app_ini_get(const std::string &sec, const std::string &key, bool *found)
+{
+    return ini.get(sec, key, found);
+}
+
+bool app_ini_set(const std::string &sec, const std::string &key, const std::string &value)
+{
+    return ini_set(sec, key, value);
+}
+
 static std::string gui_get(const std::string &k, const std::string &def = "")
 {
     bool found;
@@ -937,6 +947,7 @@ static void extra_vars(const sw_info *sw)
 
         for (int i = 0; i < sw->ntun; i++)
             known |= kv.first == sw->tun[i].name;
+        known |= !kv.first.compare(0, 8, "IGS_PAD_");      /* the Controllers section's */
         if (known)
             continue;
         if (!any)
@@ -1125,6 +1136,7 @@ static void game_page()
 
     online_panel(sw);
     tunables(sw);
+    pad_page(sw, game.busy());
     extra_vars(sw);
     ImGui::EndChild();
 }
@@ -1509,6 +1521,7 @@ static void dump_state(const std::string &path)
         for (auto &kv : ini.section(r->sw->name))
             fprintf(f, "  section %s=%s\n", kv.first.c_str(), kv.second.c_str());
         fprintf(f, "  snapshot %s\n", snap_file.c_str());
+        pad_page_dump(f, r->sw);
     }
     for (auto t : tasks)
         fprintf(f, "task %s state %d exit %d what '%s' read %lld bytes, last at %lld ms\n", t->name, t->state.load(),
@@ -1690,12 +1703,24 @@ void app_frame()
             quit_req = true;
     }
 
-    /* F5 launch, F6 verify, F8 stop; gamepad Start / Back */
-    if (ImGui::IsKeyPressed(ImGuiKey_F5, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))
+    /*
+     * F5 launch, F6 verify, F8 stop; gamepad Start / Back.  The gamepad is
+     * read without the focus, and the game's window need not take it: while a
+     * game runs the pad is the game's (Back = coin), so it drives the UI only
+     * with no game running and the UI focused.  F8 still stops the game.
+     */
+    ImGuiIO &gio = ImGui::GetIO();
+    bool pad_ui = !gio.AppFocusLost && !game.busy();
+
+    if (pad_ui)
+        gio.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
+    else
+        gio.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
+    if (ImGui::IsKeyPressed(ImGuiKey_F5, false) || (pad_ui && ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false)))
         launch(false);
     if (ImGui::IsKeyPressed(ImGuiKey_F6, false))
         launch(true);
-    if (ImGui::IsKeyPressed(ImGuiKey_F8, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false))
+    if (ImGui::IsKeyPressed(ImGuiKey_F8, false) || (pad_ui && ImGui::IsKeyPressed(ImGuiKey_GamepadBack, false)))
         stop_game();
 
     ImGui::SetNextWindowPos(vp->WorkPos);

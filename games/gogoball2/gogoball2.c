@@ -33,6 +33,7 @@
 #include <string.h>
 
 #include "../../machines/e2000/e2000.h"
+#include "../../core/padctl.h"
 
 #define GROUPS   128
 #define OBJECTS  160
@@ -208,12 +209,21 @@ static void ggb_reset(void)
 /* the frame packet's reply: keys, the blocked cells, coins */
 static uint32_t frame(uint32_t *m)
 {
+    static struct padctl aim_x = { "aimx" }, aim_y = { "aimy" };
     uint8_t *d = (uint8_t *)(m + E2000_PKT_DATA);
     int n = 0;
+    float p;
 
     ggb_script();
     g.aim_x += g.aim_dx * g.aim_speed;
     g.aim_y += g.aim_dy * g.aim_speed;
+    /* a stick moves the crosshair (velocity aim) or puts it where it points (absolute) */
+    p = (float)(g.aim_x / (SCREEN_W - 1) * 2 - 1);
+    if (padctl_aim(api->core, &aim_x, &p))
+        g.aim_x = (p + 1) / 2 * (SCREEN_W - 1);
+    p = (float)(g.aim_y / (SCREEN_H - 1) * 2 - 1);
+    if (padctl_aim(api->core, &aim_y, &p))
+        g.aim_y = (p + 1) / 2 * (SCREEN_H - 1);
     g.aim_x = g.aim_x < 0 ? 0 : g.aim_x > SCREEN_W - 1 ? SCREEN_W - 1 : g.aim_x;
     g.aim_y = g.aim_y < 0 ? 0 : g.aim_y > SCREEN_H - 1 ? SCREEN_H - 1 : g.aim_y;
     if (g.hit_frames > 0) {

@@ -33,9 +33,9 @@ done
 # committed (ELF code has no stack probes: see libc_thread.c)
 $CC $CF -Wno-format-truncation -o "$OUT/igs-loader.exe" \
     win/main.c win/elf.c win/libc.c win/libc_sys.c win/libc_thread.c win/sdl.c win/gl.c win/x11.c \
-    win/net.c win/alsa.c win/core_win.c $RS \
+    win/net.c win/alsa.c win/core_win.c win/pad_win.c core/pad.c $RS \
     -static -Wl,--large-address-aware -Wl,--disable-dynamicbase -Xlinker --stack -Xlinker 16777216,16777216 \
-    -lopengl32 -lgdi32 -lwinmm -lws2_32 -lsynchronization
+    -lopengl32 -lgdi32 -lwinmm -lws2_32 -lsynchronization -ldinput8 -ldxguid
 # plugins: the Linux sources unchanged, with dlfcn.h / sys/mman.h from win/compat
 PF="$CF -shared -static -Iwin/compat -include win/compat/igs_plugin.h"
 for m in e2100 e2000 e1000 e2200 e3000; do
@@ -74,6 +74,8 @@ for s in $IM/imgui.cpp $IM/imgui_draw.cpp $IM/imgui_tables.cpp $IM/imgui_widgets
          $IM/backends/imgui_impl_win32.cpp $IM/backends/imgui_impl_opengl3.cpp $IM/misc/cpp/imgui_stdlib.cpp; do
     GO="$GO $(obj $CXX "$GF" $s)"
 done
-$CXX $GF -mwindows -o "$OUT/igs-loader-gui.exe" gui/app.cpp gui/task.cpp gui/ini.cpp gui/setbuild.cpp gui/sys_win.cpp gui/main_win.cpp \
-    $GO $MKR_OBJ $RS -static -lopengl32 -lgdi32 -limm32 -ldwmapi -lole32 -luuid -lshell32
+# the Controllers section: core/pad.c with the XInput / DirectInput backend
+PO="$(obj $CC "$CF" core/pad.c) $(obj $CC "$CF" win/pad_win.c)"
+$CXX $GF -Icore -mwindows -o "$OUT/igs-loader-gui.exe" gui/app.cpp gui/task.cpp gui/ini.cpp gui/setbuild.cpp gui/sys_win.cpp gui/main_win.cpp \
+    gui/pad_page.cpp $GO $PO $MKR_OBJ $RS -static -lopengl32 -lgdi32 -limm32 -ldwmapi -lole32 -luuid -lshell32 -ldinput8 -ldxguid
 ls -l "$OUT"

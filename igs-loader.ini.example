@@ -30,3 +30,9 @@ rompath=roms
 #[oceanparty_md105cn]
 #OCEAN_COIN=20
 #IGS_FPS_CAP=0
+# Controller bindings (IGS_PAD_<control>; the GUI's Controllers section
+# writes them): DEVICE/INPUT[:OPTION...], alternatives ';'-separated.
+#[speeddriver3_m109cn]
+#IGS_PAD_steer=wheel/a0
+#IGS_PAD_gas=[Pedals]/a1:inv;pad/rt
+#IGS_PAD_brake=pedals/a2:lo=0.9:hi=-0.8

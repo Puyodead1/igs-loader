@@ -11,6 +11,7 @@
 		<description>Speed Driver 3 (M109CN)</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speed"/>
 		<info name="version" value="M109CN"/>
 		<info name="usage" value="Speed-Driver-3"/>
 		<part name="hdd" interface="igs_hdd">
@@ -45,6 +46,7 @@
 		<description>Power Truck</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speed"/>
 		<info name="usage" value="Power-Truck"/>
 		<part name="hdd" interface="igs_hdd">
 			<feature name="plugin" value="powertruck"/>
@@ -76,6 +78,7 @@
 		<description>Speed Rider 2</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speedrider2"/>
 		<info name="usage" value="Speed-Rider-2"/>
 		<part name="hdd" interface="igs_hdd">
 			<feature name="plugin" value="speedrider2"/>
@@ -106,6 +109,7 @@
 		<description>Speed Rider 2 FA</description>
 		<year>2011</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speedrider2"/>
 		<info name="usage" value="Speed-Rider-2"/>
 		<part name="hdd" interface="igs_hdd">
 			<feature name="plugin" value="speedrider2"/>
@@ -134,6 +138,7 @@
 		<description>Speed Driver 4</description>
 		<year>2012</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speed"/>
 		<info name="usage" value="Speed-Driver-4"/>
 		<part name="hdd" interface="igs_hdd">
 			<!-- /etc/X11/IGS: cd /SD4/readwrite; sh apply.sh (the kernel mounts p3 on /SD4, p4 on

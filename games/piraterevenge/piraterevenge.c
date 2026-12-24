@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "../../machines/e2000/e2000.h"
+#include "../../core/padctl.h"
 
 #define REPLY_WORDS 17
 #define GROUPS      128
@@ -337,18 +338,48 @@ static void coin_insert(int i)
     g.coin_idle = 0;
 }
 
+/*
+ * The rudder motor (GameMotor_Process): word [2] = force 0..15 << 2 |
+ * direction << 1, direction set for a force <= 0 (left; +15 drives the VR
+ * towards 0, right).  Shakes (GameMotor_SetShake: hits, fire) flip the
+ * direction every few exchanges; a pad without force feedback rumbles then.
+ */
+static void pr_motor(struct padctl *rudder, uint32_t w)
+{
+    static unsigned last_dir, flips;
+    unsigned mag = w >> 2 & 15, dir = w >> 1 & 1;
+    float force = mag / 15.0f;
+
+    if (mag && dir != last_dir)
+        flips = 12;                               /* about 0.2 s past the last flip */
+    else if (flips)
+        flips--;
+    last_dir = dir;
+    padctl_feedback(api->core, rudder, dir ? -force : force, 0, flips && mag ? force : 0);
+}
+
 static uint32_t pr_exchange(const uint32_t *req, uint32_t n, uint32_t *reply)
 {
+    static struct padctl rudder = { "steer" };
     uint32_t words = REPLY_WORDS;
     int target, step, i;
+    float v;
 
     pr_script();
     /* VR 512 is full left lock (raw 100 - VR / 5.12, see nv_calibrate) */
     target = g.left && !g.right ? 512 : g.right && !g.left ? 0 : 256;
-    step = target == 256 ? VR_RETURN : g.steer_rate;
-    g.vr += target > g.vr ? (target - g.vr < step ? target - g.vr : step)
-          : target < g.vr ? -(g.vr - target < step ? g.vr - target : step) : 0;
+    if (!g.left && !g.right && padctl_value(api->core, &rudder, &v)) {
+        /* a wheel or stick: the rudder where it is (+1 = right = VR 0) */
+        g.vr = (int)(256 - v * 256 + 0.5f);
+        g.vr = g.vr < 0 ? 0 : g.vr > 512 ? 512 : g.vr;
+    } else {
+        step = target == 256 ? VR_RETURN : g.steer_rate;
+        g.vr += target > g.vr ? (target - g.vr < step ? target - g.vr : step)
+              : target < g.vr ? -(g.vr - target < step ? g.vr - target : step) : 0;
+    }
 
+    if (req && n > 2)
+        pr_motor(&rudder, req[2]);
     if (req && n > 6 && req[5]) {
         /* 16 comes every frame while the version shows (Main_ShowVersion) */
         if (api->core->verbose || (req[5] != CMD_GET && req[5] != CMD_SET && req[5] != CMD_ADD &&

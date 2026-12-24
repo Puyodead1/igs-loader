@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!--
+  Controller control sets (wiki Controllers).  An entry takes one with
+  <info name="controls" value="SET [stations]"/>; it can add its own
+  <info name="control" value="..."/> lines.
+
+  <control value="NAME kind keys default [Group] text"/>
+    kind     axis (-1..1, + right / down), pedal (0..1), aim (a crosshair
+             axis), button (presses its key)
+    keys     the key a button presses ("-": none); with '*' in NAME, one key
+             per station, ','-separated (',' itself is 44)
+    default  the binding when igs-loader.ini has none (IGS_PAD_<name>):
+             alternatives ';'-separated, DEVICE/INPUT[:OPTION...]; '*' is
+             the station's number (core/pad.h)
+-->
+<controlsets>
+
+	<!-- Gold Captain, Pirate Revenge: the lever / rudder (VR) -->
+	<controlset name="pirate">
+		<control value="steer axis - wheel/a0;stick/a0;pad/lx [Controls] Lever / rudder"/>
+		<control value="fire button space pad/a;pad/rt;wheel/b0;stick/b0 [Controls] Fire / bomb (start)"/>
+		<control value="lbutton button z pad/x;pad/lb;wheel/b1;stick/b1 [Controls] Left button"/>
+		<control value="rbutton button x pad/b;pad/rb;wheel/b2;stick/b2 [Controls] Right button"/>
+		<control value="coin button 5 pad/back [Controls] Coin"/>
+	</controlset>
+
+	<!-- Speed Driver 2 -->
+	<controlset name="speeddriver2">
+		<control value="steer axis - wheel/a0;stick/a0;pad/lx [Driving] Steering"/>
+		<control value="gas pedal - wheel/a1:inv;pedals/a0:inv;pad/rt;stick/a1- [Driving] Gas"/>
+		<control value="brake pedal - wheel/a2:inv;pedals/a1:inv;pad/lt;stick/a1+ [Driving] Brake"/>
+		<control value="n2o button x pad/b;wheel/b1;stick/b1 [Buttons] Nitro"/>
+		<control value="view button c pad/y;wheel/b2;stick/b2 [Buttons] View"/>
+		<control value="gearup button q pad/rb;wheel/b4;stick/b4 [Buttons] Gear up"/>
+		<control value="geardown button w pad/lb;wheel/b5;stick/b5 [Buttons] Gear down"/>
+		<control value="start button 1 pad/a;pad/start;wheel/b0;stick/b0 [Buttons] Start"/>
+		<control value="navleft button left pad/left;wheel/h0l;stick/h0l [Buttons] Menu left"/>
+		<control value="navright button right pad/right;wheel/h0r;stick/h0r [Buttons] Menu right"/>
+		<control value="coin button 5 pad/back [Buttons] Coin"/>
+	</controlset>
+
+	<!-- Speed Driver 3 / 4, Power Truck: the I/O board's wheel, throttle, brake -->
+	<controlset name="speed">
+		<control value="steer axis - wheel/a0;stick/a0;pad/lx [Driving] Steering"/>
+		<control value="gas pedal - wheel/a1:inv;pedals/a0:inv;pad/rt;stick/a1- [Driving] Throttle"/>
+		<control value="brake pedal - wheel/a2:inv;pedals/a1:inv;pad/lt;stick/a1+ [Driving] Brake"/>
+		<control value="boost button x pad/b;wheel/b1;stick/b1 [Buttons] Boost"/>
+		<control value="boostl button z pad/x;wheel/b3;stick/b3 [Buttons] Left boost"/>
+		<control value="view button c pad/y;wheel/b2;stick/b2 [Buttons] View"/>
+		<control value="gearup button q pad/rb;wheel/b4;stick/b4 [Buttons] Gear up"/>
+		<control value="geardown button w pad/lb;wheel/b5;stick/b5 [Buttons] Gear down"/>
+		<control value="start button 1 pad/a;pad/start;wheel/b0;stick/b0 [Buttons] Start"/>
+		<control value="navleft button left pad/left;wheel/h0l;stick/h0l [Buttons] Menu left"/>
+		<control value="navright button right pad/right;wheel/h0r;stick/h0r [Buttons] Menu right"/>
+		<control value="coin button 5 pad/back [Buttons] Coin"/>
+	</controlset>
+
+	<!-- Speed Rider: handlebar (lean), throttle grip, brake lever -->
+	<controlset name="speedrider">
+		<control value="lean axis - stick/a0;wheel/a0;pad/lx [Riding] Lean"/>
+		<control value="throttle pedal - pad/rt;stick/a1-;wheel/a1:inv;pedals/a0:inv [Riding] Throttle"/>
+		<control value="brake pedal - pad/lt;stick/a1+;wheel/a2:inv;pedals/a1:inv [Riding] Brake"/>
+		<control value="boost button 1 pad/a;pad/start;stick/b0;wheel/b0 [Buttons] Boost / start"/>
+		<control value="sensor button x pad/y;stick/b1;wheel/b1 [Buttons] Sensor"/>
+		<control value="panelup button w pad/up;stick/h0u;wheel/h0u [Buttons] Panel up"/>
+		<control value="paneldown button s pad/down;stick/h0d;wheel/h0d [Buttons] Panel down"/>
+		<control value="panelleft button a pad/left;stick/h0l;wheel/h0l [Buttons] Panel left"/>
+		<control value="panelright button d pad/right;stick/h0r;wheel/h0r [Buttons] Panel right"/>
+		<control value="coin button 5 pad/back [Buttons] Coin"/>
+	</controlset>
+
+	<!-- Speed Rider 2: handlebar, throttle, two brake levers -->
+	<controlset name="speedrider2">
+		<control value="lean axis - stick/a0;wheel/a0;pad/lx [Riding] Lean"/>
+		<control value="throttle pedal - pad/rt;stick/a1-;wheel/a1:inv;pedals/a0:inv [Riding] Throttle"/>
+		<control value="brake pedal - pad/lt;stick/a1+;wheel/a2:inv;pedals/a1:inv [Riding] Brakes (both levers)"/>
+		<control value="rearbrake pedal - pad/lb [Riding] Rear brake (right lever)"/>
+		<control value="start button 1 pad/a;pad/start;stick/b0;wheel/b0 [Buttons] Start / nitro"/>
+		<control value="redline button x pad/y;stick/b1;wheel/b1 [Buttons] Red line"/>
+		<control value="panelup button w pad/up;stick/h0u;wheel/h0u [Buttons] Panel up"/>
+		<control value="paneldown button s pad/down;stick/h0d;wheel/h0d [Buttons] Panel down"/>
+		<control value="panelleft button a pad/left;stick/h0l;wheel/h0l [Buttons] Panel left"/>
+		<control value="panelright button d pad/right;stick/h0r;wheel/h0r [Buttons] Panel right"/>
+		<control value="coin button 5 pad/back [Buttons] Coin"/>
+	</controlset>
+
+	<!-- Go Go Ball 2: the light curtain's crosshair -->
+	<controlset name="gogoball2">
+		<control value="aimx aim - pad/lx:vel=1.5;stick/a0:vel=1.5 [Aim] Crosshair left / right"/>
+		<control value="aimy aim - pad/ly:vel=1.5;stick/a1:vel=1.5 [Aim] Crosshair up / down"/>
+		<control value="throw button space pad/a;pad/rt;stick/b0 [Buttons] Throw"/>
+		<control value="key1 button z pad/x;stick/b1 [Buttons] Key 1"/>
+		<control value="key2 button x pad/b;stick/b2 [Buttons] Key 2"/>
+		<control value="coin button 5 pad/back [Buttons] Coin"/>
+	</controlset>
+
+	<!-- the fish cabinets: a turret stick and two buttons per station; pad N, stick N = station N -->
+	<controlset name="fish">
+		<control value="up* button up,r,i,kp8,home,y,;,kp/ pad*/ly-;pad*/up;stick*/a1-;stick*/h0u [Station *] Up"/>
+		<control value="down* button down,f,k,kp2,end,n,/,kp* pad*/ly+;pad*/down;stick*/a1+;stick*/h0d [Station *] Down"/>
+		<control value="left* button left,d,j,kp4,del,h,44,kp7 pad*/lx-;pad*/left;stick*/a0-;stick*/h0l [Station *] Left"/>
+		<control value="right* button right,g,l,kp6,pgdn,m,.,kp9 pad*/lx+;pad*/right;stick*/a0+;stick*/h0r [Station *] Right"/>
+		<control value="fire* button ctrl,a,b,kp0,ins,x,p,kp+ pad*/a;pad*/rt;stick*/b0 [Station *] Fire"/>
+		<control value="bet* button alt,s,v,kp.,pgup,z,c,kp- pad*/b;pad*/lb;stick*/b1 [Station *] Bet"/>
+		<control value="coin* button 5,6,7,8,9,0,1,2 pad*/back;stick*/b2 [Station *] Coin"/>
+	</controlset>
+
+	<!-- Crazy Shoot: three stations, a stick and three shoot buttons each -->
+	<controlset name="crazyshoot">
+		<control value="up* button up,r,i pad*/ly-;pad*/up;stick*/a1-;stick*/h0u [Station *] Aim up"/>
+		<control value="down* button down,f,k pad*/ly+;pad*/down;stick*/a1+;stick*/h0d [Station *] Aim down"/>
+		<control value="left* button left,d,j pad*/lx-;pad*/left;stick*/a0-;stick*/h0l [Station *] Aim left"/>
+		<control value="right* button right,g,l pad*/lx+;pad*/right;stick*/a0+;stick*/h0r [Station *] Aim right"/>
+		<control value="shoot1* button ctrl,a,b pad*/a;pad*/rt;stick*/b0 [Station *] Shoot 1"/>
+		<control value="shoot2* button alt,s,v pad*/b;pad*/lt;stick*/b1 [Station *] Shoot 2"/>
+		<control value="shoot3* button space,z,n pad*/x;pad*/rb;stick*/b2 [Station *] Shoot 3"/>
+		<control value="coin* button 5,6,7 pad*/back;stick*/b3 [Station *] Coin"/>
+	</controlset>
+
+</controlsets>

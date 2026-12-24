@@ -21,6 +21,7 @@
 
 #include "lx.h"
 #include "../core/igs.h"
+#include "../core/pad.h"
 #include "../core/font.h"
 
 static struct igs_core core;
@@ -556,6 +557,7 @@ static void overlay(void)
     glLoadIdentity();
 
     machine->draw(vp[2], vp[3]);
+    pad_draw(vp[2], vp[3]);
     screenshot();
 
     glMatrixMode(GL_MODELVIEW);
@@ -702,6 +704,7 @@ static void frame_end(void)
     }
     if (machine && machine->key)
         script_step(lx_now() - start);
+    pad_core_frame();
     title_tick();
     if (period > 0) {
         next += period;
@@ -1378,6 +1381,10 @@ void core_init(void)
     core.present = sdl_present;
     core.hook = core_hook;
     core.hook_lib = core_hook_lib;
+    core.pad_find = pad_find;
+    core.pad_value = pad_value;
+    core.pad_aim = pad_aim;
+    core.pad_feedback = pad_feedback;
     if (!path)
         return;
     h = LoadLibraryA(path);
@@ -1390,6 +1397,7 @@ void core_init(void)
         return;
     }
     LOG("machine %s", machine->name);
+    pad_core_init(&core, core_key);
 }
 
 void log_init(void)

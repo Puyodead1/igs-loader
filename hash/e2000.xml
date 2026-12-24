@@ -9,6 +9,7 @@ Format: see hash/e2100.xml and wiki Loader, "Rom sets".
 		<description>Gold Captain</description>
 		<year>2009</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="pirate"/>
 		<info name="version" value="GoldCaptian-E2000-v1-e65"/>
 		<info name="usage" value="Gold-Captain"/>
 		<info name="tunable" value="GC_STEER int 3 lever turn rate, VR units per frame (the VR runs 0..512)"/>
@@ -44,6 +45,7 @@ Format: see hash/e2100.xml and wiki Loader, "Rom sets".
 		<description>Pirate Revenge (M101CN)</description>
 		<year>2008</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="pirate"/>
 		<info name="version" value="PirateRevenge-E2000-v05-e61"/>
 		<info name="usage" value="Pirate-Revenge"/>
 		<info name="tunable" value="PR_STEER int 3 rudder turn rate, VR units per frame (the VR runs 0..512)"/>
@@ -83,6 +85,7 @@ Format: see hash/e2100.xml and wiki Loader, "Rom sets".
 		<description>Go Go Ball 2 DX</description>
 		<year>2008</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="gogoball2"/>
 		<info name="version" value="GoGoBall2-E2000-v1-e63"/>
 		<info name="usage" value="Go-Go-Ball-2"/>
 		<info name="tunable" value="GGB_REGION enum:1|2|3|4|5|6|0 4 region the chip reports: 1 CN, 2 HK, 3 FA, 4 US, 5 KR, 6 TL, 0 TW"/>
@@ -122,6 +125,7 @@ Format: see hash/e2100.xml and wiki Loader, "Rom sets".
 		<description>Speed Rider (M109CNC)</description>
 		<year>2009</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speedrider"/>
 		<info name="version" value="SR-E2000-v1-e64"/>
 		<info name="usage" value="Speed-Rider"/>
 		<info name="tunable" value="SR_LEAN int 15 frames to full lean"/>
@@ -201,6 +205,7 @@ Format: see hash/e2100.xml and wiki Loader, "Rom sets".
 		<description>Speed Driver 2</description>
 		<year>2008</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="speeddriver2"/>
 		<info name="version" value="SD2-E2000-v05-e61"/>
 		<info name="usage" value="Speed-Driver-2"/>
 		<info name="tunable" value="SD2_STEER int 20 frames to full lock"/>

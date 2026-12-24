@@ -51,6 +51,7 @@
 #include <unistd.h>
 
 #include "igs.h"
+#include "pad.h"
 #include "font.h"
 #include "tmpcmd.h"
 
@@ -711,6 +712,7 @@ static void overlay(void)
     gl.LoadIdentity();
 
     machine->draw(vp[2], vp[3]);
+    pad_draw(vp[2], vp[3]);
     screenshot();
 
     gl.MatrixMode(GL_MODELVIEW);
@@ -724,6 +726,13 @@ static void overlay(void)
 }
 
 /* ---- start-up: load the machine plugin ------------------------------------- */
+
+/* a controller's button control: its key, as from the keyboard */
+static void pad_key(int sym, int down)
+{
+    if (machine && machine->key)
+        machine->key(sym, down);
+}
 
 __attribute__((constructor)) static void core_init(void)
 {
@@ -747,6 +756,10 @@ __attribute__((constructor)) static void core_init(void)
         .present = core_present,
         .hook = core_hook,
         .hook_lib = core_hook_lib,
+        .pad_find = pad_find,
+        .pad_value = pad_value,
+        .pad_aim = pad_aim,
+        .pad_feedback = pad_feedback,
     };
     /* the games' own diagnostics go to stdout: keep them in order with ours */
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -761,6 +774,7 @@ __attribute__((constructor)) static void core_init(void)
         return;
     }
     LOG("machine %s", machine->name);
+    pad_core_init(&core, pad_key);
     if (machine->port_in)
         traps_install();
 }
@@ -1956,6 +1970,7 @@ static void frame_end(void)
             start = now;
         script_step((now.tv_sec - start.tv_sec) + (now.tv_nsec - start.tv_nsec) / 1e9);
     }
+    pad_core_frame();
     title_tick();
     if (period_ns) {
         next.tv_nsec += period_ns;

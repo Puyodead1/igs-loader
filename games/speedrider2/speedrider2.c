@@ -35,6 +35,7 @@
 #include <string.h>
 
 #include "../../machines/e2100/e2100.h"
+#include "../../core/padctl.h"
 #include "sr2_heads.h"
 
 static const struct e2100_api *api;
@@ -158,12 +159,29 @@ static float ramp(float v, float target, float step)
  */
 static void io_poll(uint32_t *w)
 {
+    static struct padctl pc_lean = { "lean" }, pc_throttle = { "throttle" }, pc_lbrake = { "brake" },
+                         pc_rbrake = { "rearbrake" };
     int k;
+    float v = 0, b = 0;
 
-    g.throttle = ramp(g.throttle, g.throttle_key ? 1.0f : 0.0f, 0.1f);
-    g.lbrake = ramp(g.lbrake, g.lbrake_key ? 1.0f : 0.0f, 0.15f);
-    g.rbrake = ramp(g.rbrake, g.rbrake_key ? 1.0f : 0.0f, 0.15f);
-    g.lean = ramp(g.lean, (float)g.lean_key, 0.07f);
+    /* keys ramp; a handlebar, grip and levers (or a pad) give the value as it is */
+    if (!g.throttle_key && padctl_value(api->core, &pc_throttle, &v))
+        g.throttle = v;
+    else
+        g.throttle = ramp(g.throttle, g.throttle_key ? 1.0f : 0.0f, 0.1f);
+    if (!g.lbrake_key && padctl_value(api->core, &pc_lbrake, &v))
+        g.lbrake = v;
+    else
+        g.lbrake = ramp(g.lbrake, g.lbrake_key ? 1.0f : 0.0f, 0.15f);
+    v = b = 0;
+    if (!g.rbrake_key && (padctl_value(api->core, &pc_rbrake, &v) | padctl_value(api->core, &pc_lbrake, &b)))
+        g.rbrake = v > b ? v : b;            /* "brake" pulls both levers, as Down does */
+    else
+        g.rbrake = ramp(g.rbrake, g.rbrake_key ? 1.0f : 0.0f, 0.15f);
+    if (!g.lean_key && padctl_value(api->core, &pc_lean, &v))
+        g.lean = v;
+    else
+        g.lean = ramp(g.lean, (float)g.lean_key, 0.07f);
     for (k = 0; k < BUTTONS; k++) {
         w[2 * k] = (uint32_t)g.held[order[k]];
         w[2 * k + 1] = (uint32_t)g.toggles[order[k]];

@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "../../machines/e2000/e2000.h"
+#include "../../core/padctl.h"
 
 static const struct e2000_api *api;
 
@@ -564,13 +565,24 @@ static float ramp(float v, float to, float step)
     return v < to ? (v + step > to ? to : v + step) : (v - step < to ? to : v - step);
 }
 
+/* keys ramp the controls; a wheel and pedals (or a pad) set them where they are */
 static void controls(void)
 {
-    float step = 1.0f / (g.lean_frames > 0 ? g.lean_frames : 1);
+    static struct padctl steer = { "steer" }, gas = { "gas" }, brake = { "brake" };
+    float step = 1.0f / (g.lean_frames > 0 ? g.lean_frames : 1), v;
 
-    g.steer = ramp(g.steer, (float)(g.key_right - g.key_left), step);
-    g.gas = ramp(g.gas, g.key_gas ? 1.0f : 0.0f, 0.1f);
-    g.brake = ramp(g.brake, g.key_brake ? 1.0f : 0.0f, 0.2f);
+    if (!g.key_left && !g.key_right && padctl_value(api->core, &steer, &v))
+        g.steer = v;
+    else
+        g.steer = ramp(g.steer, (float)(g.key_right - g.key_left), step);
+    if (!g.key_gas && padctl_value(api->core, &gas, &v))
+        g.gas = v;
+    else
+        g.gas = ramp(g.gas, g.key_gas ? 1.0f : 0.0f, 0.1f);
+    if (!g.key_brake && padctl_value(api->core, &brake, &v))
+        g.brake = v;
+    else
+        g.brake = ramp(g.brake, g.key_brake ? 1.0f : 0.0f, 0.2f);
 }
 
 static uint32_t sd_message(const uint8_t *in, uint32_t nin, uint32_t *hdr, uint8_t *out, uint32_t max)

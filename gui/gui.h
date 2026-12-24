@@ -138,5 +138,15 @@ void app_shutdown();
 bool app_background();              /* IGS_BACKGROUND: show without focus */
 float app_font_size();
 std::string app_font_file();
+/* igs-loader.ini for the other pages: a key of a section; set ("" removes), saved at once */
+std::string app_ini_get(const std::string &sec, const std::string &key, bool *found = nullptr);
+bool app_ini_set(const std::string &sec, const std::string &key, const std::string &value);
+
+/* ---- the Controllers section of a game's page (pad_page.cpp) ------------------------ */
+
+struct sw_info;
+void pad_page(const sw_info *sw, bool game_running);
+void pad_page_release();                                                /* close the devices */
+void pad_page_dump(FILE *f, const sw_info *sw);
 
 #endif

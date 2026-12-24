@@ -71,6 +71,26 @@ struct igs_core {
      * HASP client), or at once if it is loaded.  0 if recorded.
      */
     int (*hook_lib)(const char *soname, const char *sym, void *fn);
+
+    /*
+     * Controllers (core/pad.h, wiki Controllers): the game's controls are
+     * its list entry's <info name="control"> lines, bound in igs-loader.ini.
+     * A button control presses its key through igs_machine.key; the plugin
+     * reads the others:
+     *   pad_find      a control's index, or -1
+     *   pad_value     1 when a connected device drives it: *v = axis -1..1,
+     *                 pedal 0..1, aim -1..1, button 0 / 1
+     *   pad_aim       an aim control: moves *pos (-1..1) by the device's
+     *                 travel (velocity aim) or sets it to the device's
+     *                 position when that changed (absolute); 1 = moved
+     *   pad_feedback  force feedback on the device driving the control:
+     *                 force -1..1 (+ turns right), spring 0..1 (centring),
+     *                 rumble 0..1
+     */
+    int (*pad_find)(const char *name);
+    int (*pad_value)(int ctl, float *v);
+    int (*pad_aim)(int ctl, float *pos);
+    void (*pad_feedback)(int ctl, float force, float spring, float rumble);
 };
 
 /* what a machine plugin provides */

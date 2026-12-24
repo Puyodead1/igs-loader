@@ -40,6 +40,7 @@
 #include <string.h>
 
 #include "../../machines/e2000/e2000.h"
+#include "../../core/padctl.h"
 
 #define PRE        2000                   /* zip prefix bytes the chip holds */
 #define CHUNK      200                    /* bulk bytes per sub-message */
@@ -878,11 +879,23 @@ static float ramp(float v, float target, float up, float down)
 
 static void inputs(uint32_t *hdr)
 {
+    static struct padctl lean = { "lean" }, throttle = { "throttle" }, brake = { "brake" };
     int i;
+    float v;
 
-    g.throttle = ramp(g.throttle, g.throttle_key ? 1.0f : 0.0f, 1 / 12.0f, 1 / 8.0f);
-    g.brake = ramp(g.brake, g.brake_key ? 1.0f : 0.0f, 1 / 8.0f, 1 / 8.0f);
-    g.lean = ramp(g.lean, (float)g.lean_key, g.lean_rate, g.lean_rate * 2);
+    /* keys ramp; a handlebar, grip and lever (or a pad) give the value as it is */
+    if (!g.throttle_key && padctl_value(api->core, &throttle, &v))
+        g.throttle = v;
+    else
+        g.throttle = ramp(g.throttle, g.throttle_key ? 1.0f : 0.0f, 1 / 12.0f, 1 / 8.0f);
+    if (!g.brake_key && padctl_value(api->core, &brake, &v))
+        g.brake = v;
+    else
+        g.brake = ramp(g.brake, g.brake_key ? 1.0f : 0.0f, 1 / 8.0f, 1 / 8.0f);
+    if (!g.lean_key && padctl_value(api->core, &lean, &v))
+        g.lean = v;
+    else
+        g.lean = ramp(g.lean, (float)g.lean_key, g.lean_rate, g.lean_rate * 2);
     memcpy(&hdr[0], &g.lean, 4);
     memcpy(&hdr[1], &g.throttle, 4);
     memcpy(&hdr[2], &g.brake, 4);

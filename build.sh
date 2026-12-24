@@ -9,7 +9,7 @@ mkdir -p build lib
 [ core/font.h -nt core/gen_font.py ] || python3 core/gen_font.py core/font.h
 CF="-m32 -O2 -Wall -fPIC -shared"
 # the core interposes libc/SDL symbols, so it keeps default visibility
-gcc $CF -o build/igs_core.so core/core.c -ldl -lpthread
+gcc $CF -o build/igs_core.so core/core.c core/pad.c core/pad_sdl.c -ldl -lpthread -lm
 for m in machines/*/; do
     n=$(basename "$m")
     gcc $CF -fvisibility=hidden -o "build/$n.so" "$m$n.c" -ldl -lpthread
@@ -73,8 +73,10 @@ if command -v sdl2-config >/dev/null; then
              $IM/backends/imgui_impl_sdl2.cpp $IM/backends/imgui_impl_opengl3.cpp $IM/misc/cpp/imgui_stdlib.cpp; do
         GO="$GO $(obj g++ "$GF" $s)"
     done
-    g++ $GF -o build/igs-loader-gui gui/app.cpp gui/task.cpp gui/ini.cpp gui/setbuild.cpp gui/sys_posix.cpp gui/main_sdl.cpp \
-        $GO $MKR_OBJ $RS $(sdl2-config --libs) -lGL -lpthread
+    # the Controllers section: core/pad.c with the SDL2 backend
+    PO="$(obj gcc "$NF" core/pad.c) $(obj gcc "$NF" core/pad_sdl.c)"
+    g++ $GF -Icore -o build/igs-loader-gui gui/app.cpp gui/task.cpp gui/ini.cpp gui/setbuild.cpp gui/sys_posix.cpp gui/main_sdl.cpp \
+        gui/pad_page.cpp $GO $PO $MKR_OBJ $RS $(sdl2-config --libs) -lGL -lpthread -ldl -lm
 else
     echo "(igs-loader-gui not built: no sdl2-config; install libsdl2-dev)"
 fi

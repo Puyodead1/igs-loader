@@ -213,7 +213,9 @@ front end for the loader of its own platform:
 - Launch, Verify and Stop, one game at a time, with the log live (also in
   `logs/<id>.log`);
 - global options (`IGS_*`), settings (rompath, cachepath, hashpath,
-  chdman), set building from a disk image, cache sizes and reset.
+  chdman), set building from a disk image, cache sizes and reset;
+- Controllers: the connected devices with live inputs and a feedback test,
+  and the game's controls to bind, calibrate and watch.
 
 Everything is stored in `igs-loader.ini`: the game's options in its
 section, so command-line runs use them too; the launcher's own settings
@@ -251,6 +253,45 @@ rate. Useful environment variables:
 | `IGS_NET=host[:port]` | online games: connect to a local stand-in server (igs-online; We Dance, Percussion Master 3) instead of staying offline; nothing else reaches the network |
 | `IGS_WRAP="cmd"` | Linux: run the game under a command, e.g. `gdb -q --args` |
 | `IGS_VSYNC=1` | Windows: also wait for vblank |
+| `IGS_PAD=0` | ignore controllers |
+| `IGS_PAD_DEADZONE=f` | gamepad stick deadzone (default 0.15) |
+| `IGS_PAD_LOG=1` | log control values every second, and force feedback sent |
+| `IGS_PAD_SCRIPT="sec:input=value,..."` | a virtual controller on a timetable, for testing (`IGS_PAD_VIRTUAL=pad\|wheel\|pedals\|stick`) |
+
+### Controllers
+
+Wheels, pedals, gamepads and joysticks drive the cabinet's own controls:
+the steering wheel, pedals, rudder and handlebar values go to the emulated
+I/O board as they are (no key ramp), buttons press the cabinet's keys, and
+the keyboard keeps working. Linux reads them through SDL2, Windows through
+XInput and DirectInput; devices can be plugged in while a game runs.
+
+| Games | Controls |
+| --- | --- |
+| Speed Driver 2, 3, 4, Power Truck | steering, gas, brake, buttons; force feedback on 3, 4 and Power Truck |
+| Speed Rider, Speed Rider 2 | lean, throttle, brakes, buttons |
+| Gold Captain, Pirate Revenge | lever / rudder, buttons; force feedback on Pirate Revenge |
+| Go Go Ball 2 | the crosshair (stick speed), throw |
+| Fish games, Crazy Shoot | one pad or stick per station |
+
+Each control has default bindings per device type. To change one, use the
+GUI's Controllers section (bind by moving the input, calibrate, test it
+live) or write `IGS_PAD_<control>` in the game's ini section:
+
+```ini
+[speeddriver3_m109cn]
+IGS_PAD_steer=wheel/a0
+IGS_PAD_gas=[Pedals]/a1:inv;pad/rt
+IGS_PAD_brake=pedals/a2:lo=0.9:hi=-0.8
+```
+
+`DEVICE/INPUT[:OPTION...]`, alternatives `;`-separated: devices `pad`,
+`wheel`, `pedals`, `stick`, `dev` (`pad2`: the second) or `[name text]`;
+inputs `aN`, `aN+`/`aN-`, `bN`, `hNu/d/l/r`, and on gamepads `lx ly rx ry
+lt rt a b x y lb rb start back up down left right`; options `inv`, `dz=`,
+`lo=`/`hi=` (raw value at rest / full), `vel=` (aim speed). `none` unbinds.
+Force feedback (constant force and centring spring, rumble on pads) is
+untested on real hardware. Details: [Controllers](https://github.com/Puyodead1/igs-loader/wiki/Controllers).
 
 ## Building
 
@@ -293,6 +334,7 @@ The documentation is on the [wiki](https://github.com/Puyodead1/igs-loader/wiki)
 | --- | --- |
 | [Games](https://github.com/Puyodead1/igs-loader/wiki/Games) | per game: versions, controls, tunables, internals, what the plugin emulates |
 | [Loader](https://github.com/Puyodead1/igs-loader/wiki/Loader) | the loader in depth: options, rom sets and software lists, architecture, the Windows loader, adding a game |
+| [Controllers](https://github.com/Puyodead1/igs-loader/wiki/Controllers) | wheels, pedals and pads: bindings, defaults per game, force feedback |
 | [E1000](https://github.com/Puyodead1/igs-loader/wiki/E1000), [E2000](https://github.com/Puyodead1/igs-loader/wiki/E2000), [E2100 Protection](https://github.com/Puyodead1/igs-loader/wiki/E2100-Protection), [E2200](https://github.com/Puyodead1/igs-loader/wiki/E2200) | the boards, protection chips and their protocols |
 | [Disk Formats](https://github.com/Puyodead1/igs-loader/wiki/Disk-Formats) | E2100 and E2200 `igs_rofs`, E2000 ROFS and IGS_SHFS, boot chains |
 | [Sound Crypto](https://github.com/Puyodead1/igs-loader/wiki/Sound-Crypto) | the FPGA asset cipher used on sounds and sprite banks |
@@ -303,11 +345,11 @@ The documentation is on the [wiki](https://github.com/Puyodead1/igs-loader/wiki)
 
 | Path | What |
 | --- | --- |
-| `core/` | the Linux `LD_PRELOAD` core: hooks for files, devices, SDL, X11/GLX, OSS audio, overlay, frame cap |
+| `core/` | the Linux `LD_PRELOAD` core: hooks for files, devices, SDL, X11/GLX, OSS audio, overlay, frame cap; controllers (`pad.c`, shared with the Windows loader and the GUI; `pad_sdl.c`, SDL2) |
 | `machines/e2100`, `machines/e2200`, `machines/e2000`, `machines/e1000` | the boards: ASIC transports, devices, protection handshakes; E1000's Geode graphics; E2200 is E2100's under its own name |
 | `games/<game>/` | per-game plugins: inputs, coins, the protection chip's game logic |
 | `games/heroofrobots/hero-nfc*.c` | `hero-nfc` and `hero-nfc-gui.exe` (Windows), the Hero of Robots NFC card tool (experimental; [wiki](https://github.com/Puyodead1/igs-loader/wiki/Hero-of-Robots#card-tool-experimental)) |
-| `win/` | the native Windows loader: ELF loader, glibc shims on Win32, SDL 1.2 and GL layers |
+| `win/` | the native Windows loader: ELF loader, glibc shims on Win32, SDL 1.2 and GL layers, XInput / DirectInput controllers |
 | `gui/` | `igs-loader-gui`: Dear ImGui on Win32 + OpenGL 3 (Windows) or SDL2 + OpenGL 3 (Linux) |
 | `romset/` | rom-set lookup, software-list parser, `.7z` / `.zip` reading |
 | `mkromset/` | the set builder, `igs-mkromset` (a library and its CLI) |

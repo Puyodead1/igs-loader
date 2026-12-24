@@ -152,6 +152,12 @@ int main(int argc, char **argv)
     setenv_kv("IGS_ASSET_MASK", mget("asset_mask", ""));
     setenv_kv("IGS_VARIANT", mget("variant", ""));
     setenv_kv("IGS_NAME", sw->description);
+    {
+        static char ctl[16384];
+
+        sw_controls_env(sw, ctl, sizeof(ctl));
+        setenv_kv("IGS_CONTROLS", ctl);
+    }
     /* SDL built into the game (E2000): its drivers, as run.sh sets them */
     if ((v = mget("video_driver", NULL)) && !getenv("SDL_VIDEODRIVER"))
         setenv_kv("SDL_VIDEODRIVER", v);

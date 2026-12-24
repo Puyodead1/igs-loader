@@ -130,6 +130,12 @@ int main(int argc, char **argv)
         shq("MACHINE", sw->list);
         shq("PARENT", sw->cloneof);
         shq("SET", dir);
+        {
+            static char ctl[16384];
+
+            sw_controls_env(sw, ctl, sizeof(ctl));
+            shq("CONTROLS", ctl);
+        }
         for (i = 0; i < sw->nfeat; i++) {
             char k[64];
             size_t j;

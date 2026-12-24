@@ -50,6 +50,7 @@ E2100 board's PC side).  Format: see hash/e2100.xml and wiki Loader,
 		<description>Fish Hunter SKL2 8P (M801CN)</description>
 		<year>2012</year>
 		<publisher>IGS</publisher>
+		<info name="controls" value="fish 8"/>
 		<info name="version" value="M801CN"/>
 		<info name="usage" value="Fish-Hunter-SKL2-8P"/>
 		<info name="tunable" value="FISH_RTP str 0.95 expected return of a shot at difficulty 5 (each level up takes 0.02 off)"/>
